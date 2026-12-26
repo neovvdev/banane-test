@@ -91,13 +91,14 @@ export class Tracker{
       F[n]=pts.map((p,i)=>{x0=Math.min(x0,p[2]);x1=Math.max(x1,p[2]);y0=Math.min(y0,p[3]);y1=Math.max(y1,p[3]);
         const X=(p[0]-O[0])*(mir?-1:1),Y=p[1]-O[1];return[f[i][0].f(X,dt,lerp(10,2,this.s.smooth),12),f[i][1].f(Y,dt,lerp(10,2,this.s.smooth),12),p[2],p[3]]});
       x0=clamp(x0-.004);y0=clamp(y0-.004);x1=clamp(x1+.004);y1=clamp(y1+.004);if(x1-x0<.004||y1-y0<.002)return;X[n]=[x0,y0,x1-x0,y1-y0]}
-    const px={};for(const n in F){const[a,b,cw,ch]=X[n],[ox,oy,W,H]=CELLS[n];px[n]=[+(W/(cw*w)/768).toFixed(5),+(H/(ch*h)/768).toFixed(5)]; // taille d'un pixel de webcam dans la planche
+    const px={};for(const n in F){const[a,b,cw,ch]=X[n],[ox,oy,mw,mh]=CELLS[n],W=Math.min(mw,Math.max(16,Math.round(cw*w))),H=Math.min(mh,Math.max(16,Math.round(ch*h))); // pixels d'origine : l'agrandissement se fait sur la carte graphique
+      px[n]=[+(W/(cw*w)/768).toFixed(5),+(H/(ch*h)/768).toFixed(5)]; // taille d'un pixel de webcam dans la planche
       F[n]=F[n].flatMap(p=>[+p[0].toFixed(4),+p[1].toFixed(4),+((ox+clamp((p[2]-a)/cw,.004,.996)*W)/768).toFixed(5),+((oy+clamp((p[3]-b)/ch,.004,.996)*H)/768).toFixed(5)]);
       this.cx.drawImage(v,a*w,b*h,cw*w,ch*h,ox,oy,W,H)}
     if((this.gc=(this.gc||0)+1)%5===1){ // peau sous chaque oeil + joues : chaque zone recoit sa propre lumiere
       const u=Math.hypot((L[33].x-L[263].x)*w,(L[33].y-L[263].y)*h)*.13;[119,50,348,280].forEach((i,k)=>this.tx.drawImage(v,L[i].x*w-u/2,L[i].y*h-u/2,u,u,k*3,0,3,3));
       const d=this.tx.getImageData(0,0,12,3).data,sm=(a,b)=>{const c=[0,0,0];for(let y=0;y<3;y++)for(let x=a*3;x<b*3;x++)for(let j=0;j<3;j++)c[j]+=d[(y*12+x)*4+j]/255/((b-a)*9);return c};
-      const yw=Math.abs(L[4].x-L[33].x)/(Math.abs(L[4].x-L[33].x)+Math.abs(L[4].x-L[263].x)+1e-6),A=sm(0,2),B=sm(2,4),mixc=(a,b,t)=>a.map((q,i)=>q+(b[i]-q)*t),lum=c=>{const l=Math.max(c[0]*.3+c[1]*.59+c[2]*.11,.05),k=Math.pow(clamp(.65/l,.5,3),.75);return[1.30,.91,.68].map((t,j)=>clamp(k*Math.pow(t*l/Math.max(c[j],.02),.45),.4,3.6))}; // vraie couleur de la personne, lumiere et dominante bleue adoucies
+      const yw=Math.abs(L[4].x-L[33].x)/(Math.abs(L[4].x-L[33].x)+Math.abs(L[4].x-L[263].x)+1e-6),A=sm(0,2),B=sm(2,4),mixc=(a,b,t)=>a.map((q,i)=>q+(b[i]-q)*t),lum=c=>{const l=Math.max(c[0]*.3+c[1]*.59+c[2]*.11,.05),k=Math.pow(clamp(.62/l,.5,3),.7);return[1.28,.92,.70].map((t,j)=>clamp(k*Math.pow(t*l/Math.max(c[j],.02),.42),.4,3.2))}; // vraie couleur de la personne, lumiere et dominante bleue adoucies
       
       this.tg={eyeA:lum(mixc(A,B,clamp((.3-yw)*5))),eyeB:lum(mixc(B,A,clamp((yw-.7)*5))),mouth:lum(mixc(A,B,.5))}} // de profil, la joue cachee n'est pas fiable
     this.gain=this.gain||this.tg;for(const n in this.tg)this.gain[n]=this.gain[n].map((a,i)=>a+(this.tg[n][i]-a)*.35);
