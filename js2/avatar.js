@@ -72,6 +72,7 @@ float s=smoothstep(.012,.05,length(d)); // grain de la camera lisse, vrais detai
 vec3 c=max(n+d*mix(.35,1.7,s),0.)*gain;float l=dot(c,vec3(.3,.59,.11));
 if(oeil>.5){float m=max(l-.09,0.)*1.38;c*=m/max(l,.01);l=m;}
 c=max(mix(vec3(l),c,oeil>.5?1.22:1.12),0.);c=mix(c,c*c*(3.-2.*min(c,1.)),.35);
+if(oeil<.5)c=mix(c,l*vec3(1.08,1.04,.98),(1.-smoothstep(0.,.6,vA.y))*smoothstep(.36,.6,l)*.75); // dents blanches, langue et gencives naturelles
 vec3 pk=mix(vec3(.42,.0,.24),vec3(.98,.16,.62),smoothstep(.06,.42,l));pk=mix(pk,vec3(1.,.80,.93),smoothstep(.46,.95,l)*.6); // rose vif brillant
 c=mix(c,pk,smoothstep(.2,.8,vA.y)*lip*(oeil>0.?0.:1.));c=c/(1.+max(max(c.r,max(c.g,c.b))-.92,0.));
 float al=smoothstep(0.,1.,vA.x);if(oeil>0.)al*=smoothstep(.06,.22,abs(dot(normalize(cross(dFdx(vP),dFdy(vP))),normalize(vP)))); // rien ne depasse de profil
