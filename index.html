@@ -10,7 +10,7 @@ video{position:fixed;left:16px;bottom:max(16px,env(safe-area-inset-bottom));widt
 const $=i=>document.getElementById(i),say=t=>$('m').textContent=t,log=t=>console.log(t);
 addEventListener('error',e=>log('erreur '+e.message));addEventListener('unhandledrejection',e=>log('rejet '+(e.reason&&e.reason.message)));
 try{
-  const {Avatar}=await import('./js2/avatar.js'),{Tracker}=await import('./js2/tracker.js'),{DEFAULTS}=await import('./js2/shared.js');
+  const {Avatar}=await import('./js2/avatar.js?v=3'),{Tracker}=await import('./js2/tracker.js'),{DEFAULTS}=await import('./js2/shared.js');
   const S={...DEFAULTS,scale:.92},av=window.__av=new Avatar($('c')),size=()=>av.resize(innerWidth,innerHeight,Math.min(devicePixelRatio,2));addEventListener('resize',size);size();av.s=S;await av.load();
   let p=performance.now();(function loop(n){requestAnimationFrame(loop);av.update((n-p)/1000);p=n;av.render()})(p);
   const tk=window.__tk=new Tracker(S);tk.video=$('v');tk.user=true;
