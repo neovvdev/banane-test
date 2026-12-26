@@ -1,0 +1,27 @@
+<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><title>Banana Avatar, test téléphone</title>
+<style>html,body{margin:0;height:100%;overflow:hidden;background:#2f7d5b;font:600 17px/1.4 system-ui,sans-serif;color:#fff;touch-action:manipulation}canvas{position:fixed;inset:0;width:100%;height:100%}
+#go{position:fixed;inset:auto 24px max(40px,env(safe-area-inset-bottom));padding:18px;border:0;border-radius:14px;background:#ffd23c;color:#241c00;font:700 19px system-ui}
+#m{position:fixed;top:max(16px,env(safe-area-inset-top));left:16px;right:16px;text-align:center;text-shadow:0 1px 3px #0008}
+#b{position:fixed;bottom:max(16px,env(safe-area-inset-bottom));right:16px;display:flex;gap:8px}#b button{padding:12px 16px;border:0;border-radius:12px;background:#0009;color:#fff;font:600 15px system-ui}[hidden]{display:none!important}
+video{position:fixed;left:16px;bottom:max(16px,env(safe-area-inset-bottom));width:84px;border-radius:10px;transform:scaleX(-1)}</style>
+<canvas id="c"></canvas><div id="m">Chargement…</div><video id="v" playsinline muted hidden></video><button id="go" hidden>Allumer la caméra</button><div id="b" hidden><button id="r">Régler mon visage</button></div>
+<script type="importmap">{"imports":{"three":"./vendor/three/three.module.js"}}</script>
+<script type="module">
+const $=i=>document.getElementById(i),say=t=>$('m').textContent=t,log=t=>console.log(t);
+addEventListener('error',e=>log('erreur '+e.message));addEventListener('unhandledrejection',e=>log('rejet '+(e.reason&&e.reason.message)));
+try{
+  const {Avatar}=await import('./js/avatar.js'),{Tracker}=await import('./js/tracker.js'),{DEFAULTS}=await import('./js/shared.js');
+  const S={...DEFAULTS,scale:.92},av=window.__av=new Avatar($('c')),size=()=>av.resize(innerWidth,innerHeight,Math.min(devicePixelRatio,2));addEventListener('resize',size);size();av.s=S;await av.load();
+  let p=performance.now();(function loop(n){requestAnimationFrame(loop);av.update((n-p)/1000);p=n;av.render()})(p);
+  const tk=window.__tk=new Tracker(S);tk.video=$('v');tk.user=true;
+  tk.ew.terminate();tk.ew={postMessage(b){tk.enc=false;if(tk.seen)tk.out(tk.pend,b);else b.close()}};
+  tk.out=(o,b)=>av.push(o,b);await tk.init();
+  const cal=()=>{tk.calibrate();say('Regardez l’écran, visage détendu, bouche fermée')};
+  tk.oncal=()=>{say('C’est réglé, parlez et bougez');setTimeout(()=>say(''),3000)};
+  tk.onend=()=>{say('La caméra s’est arrêtée');$('go').hidden=false};
+  say('');$('go').hidden=false;
+  $('go').onclick=async()=>{$('go').hidden=true;try{const i=await tk.start();$('v').hidden=false;$('b').hidden=false;cal();log(`camera ${i.width}x${i.height} ${i.frameRate} suivi ${tk.delegate}`);setInterval(()=>log(`suivi ${tk.fps} i/s, ${Math.round(tk.ms)} ms`),10000)}
+    catch(e){say(e.name==='NotAllowedError'?'Autorisez la caméra puis réessayez':'Caméra impossible à ouvrir : '+e.message);log('camera '+e.name+' '+e.message);$('go').hidden=false}};
+  $('r').onclick=cal;
+}catch(e){say('Erreur : '+e.message);log('demarrage '+e.message)}
+</script></html>
