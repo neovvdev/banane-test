@@ -69,7 +69,9 @@ vec3 cub(vec2 u){vec2 p=u*768.,c=floor(p-.5)+.5,f=p-c,w0=f*(-.5+f*(1.-.5*f)),w1=
 return max(texture2D(map,vec2(b.x,a.y)).rgb*w.x*w0.y+(texture2D(map,vec2(a.x,b.y)).rgb*w0.x+texture2D(map,b).rgb*w.x+texture2D(map,vec2(d.x,b.y)).rgb*w3.x)*w.y+texture2D(map,vec2(b.x,d.y)).rgb*w.x*w3.y,0.)/(w.x*w0.y+(w0.x+w.x+w3.x)*w.y+w.x*w3.y);}
 void main(){vec2 e=max(px*1.4,vec2(1.4/768.));vec3 t=cub(vU),n=(texture2D(map,vU+vec2(e.x,0.)).rgb+texture2D(map,vU-vec2(e.x,0.)).rgb+texture2D(map,vU+vec2(0.,e.y)).rgb+texture2D(map,vU-vec2(0.,e.y)).rgb)*.25,d=t-n;
 float s=smoothstep(.012,.05,length(d)); // grain de la camera lisse, vrais details renforces
-vec3 c=max(n+d*mix(.35,1.7,s),0.)*gain;float l=dot(c,vec3(.3,.59,.11));
+vec2 g=e*2.6;vec3 L=(texture2D(map,vU+g).rgb+texture2D(map,vU-g).rgb+texture2D(map,vU+vec2(g.x,-g.y)).rgb+texture2D(map,vU+vec2(-g.x,g.y)).rgb)*.25;
+vec3 D=n-L;float S=smoothstep(.015,.07,length(D)); // contours larges : cils, iris, dents
+vec3 c=max(n+d*mix(.4,2.3,s)+clamp(D*S*.75,-.14,.14),0.)*gain;float l=dot(c,vec3(.3,.59,.11));
 if(oeil>.5){float m=max(l-.09,0.)*1.38;c*=m/max(l,.01);l=m;}
 c=max(mix(vec3(l),c,oeil>.5?1.22:1.12),0.);c=mix(c,c*c*(3.-2.*min(c,1.)),.35);
 if(oeil<.5)c=mix(c,l*vec3(1.08,1.04,.98),(1.-smoothstep(0.,.6,vA.y))*smoothstep(.36,.6,l)*(1.-smoothstep(.15,.27,(c.r+.5*c.b-1.5*c.g)/max(c.r,.05)))*.75); // dents blanches ; le rose (langue, gencives) garde sa vraie couleur
